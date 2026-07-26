@@ -1,1 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Activation à distance — Vox TV</title>
+<link rel="icon" href="https://i.ibb.co/PGLB85tt/voxtv.png">
+<script src="https://cdn.fedapay.com/checkout.js?v=1.1.7"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#e50914; --primary-glow:rgba(229,9,20,0.4);
+    --bg:#070707; --surface:rgba(22,22,22,0.98); --border:rgba(255,255,255,0.08);
+    --text:#fff; --text-muted:#888; --green:#2ecc71; --gold:#ffc800;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;min-height:100vh;font-family:'Exo 2',sans-serif;color:var(--text);
+    background:radial-gradient(ellipse at top,#1a0000 0%,#070707 55%,#000 100%);
+    display:flex;align-items:flex-start;justify-content:center;padding:24px 14px 60px;
+  }
+  .wrap{width:100%;max-width:460px;}
+  .logo-row{display:flex;flex-direction:column;align-items:center;margin-bottom:22px;text-align:center;}
+  .logo-row img{width:64px;border-radius:14px;box-shadow:0 0 24px var(--primary-glow);margin-bottom:10px;}
+  .logo-row h1{font-family:'Orbitron',sans-serif;font-size:17px;letter-spacing:3px;margin:0;}
+  .logo-row p{color:#666;font-size:11px;letter-spacing:1.5px;margin:4px 0 0;}
 
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:18px;
+    padding:22px 20px;margin-bottom:16px;backdrop-filter:blur(10px);
+  }
+  .card h2{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#ccc;margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .card h2 i{color:var(--primary);}
+
+  /* ── Étape 1 : code TV ── */
+  .code-inputs{display:flex;gap:8px;justify-content:center;margin:10px 0 14px;}
+  .code-inputs input{
+    width:44px;height:54px;text-align:center;font-family:'Orbitron',sans-serif;font-size:22px;font-weight:900;
+    background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:#fff;
+    text-transform:uppercase;
+  }
+  .code-inputs input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 12px var(--primary-glow);}
+  .code-dash{align-self:center;color:#444;font-size:20px;font-weight:900;}
+
+  .btn{
+    width:100%;padding:15px;border:none;border-radius:12px;font-size:14px;font-weight:800;letter-spacing:1px;
+    cursor:pointer;font-family:'Exo 2',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
+    transition:all .2s;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--primary),#a3050d);color:#fff;box-shadow:0 4px 20px var(--primary-glow);}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+  .btn-outline{background:transparent;border:1px solid var(--border);color:#ccc;}
+  .btn-outline:hover{background:rgba(255,255,255,0.06);}
+  .btn-gold{background:linear-gradient(135deg,#ffcf40,#c99400);color:#1a1a1a;}
+  .btn-green{background:linear-gradient(135deg,#2ecc71,#1a8f4e);color:#fff;}
+
+  #status-msg{min-height:16px;font-size:12px;text-align:center;margin-top:10px;color:#ff5555;}
+  #status-msg.ok{color:var(--green);}
+
+  .device-badge{
+    display:flex;align-items:center;gap:10px;background:rgba(46,204,113,0.08);
+    border:1px solid rgba(46,204,113,0.35);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:12px;
+  }
+  .device-badge i{color:var(--green);font-size:16px;}
+  .device-badge b{color:#fff;}
+
+  /* ── Choix des options ── */
+  .option-btn{
+    width:100%;display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.04);
+    border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;transition:all .2s;text-align:left;
+  }
+  .option-btn:hover{border-color:var(--primary);background:rgba(229,9,20,0.08);}
+  .option-btn .icon{
+    width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+  }
+  .option-btn.buy .icon{background:rgba(255,200,0,0.12);color:var(--gold);}
+  .option-btn.react .icon{background:rgba(46,204,113,0.12);color:var(--green);}
+  .option-btn .txt b{display:block;font-size:14px;margin-bottom:2px;}
+  .option-btn .txt span{font-size:11px;color:#888;}
+
+  /* ── Réactivation directe ── */
+  .input-wrap{position:relative;margin-bottom:12px;}
+  .input-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#555;font-size:14px;}
+  .input-wrap input{
+    width:100%;padding:14px 14px 14px 40px;background:rgba(255,255,255,0.05);border:1px solid var(--border);
+    border-radius:12px;color:#fff;font-size:14px;font-family:'Orbitron',sans-serif;letter-spacing:1.5px;
+  }
+  .input-wrap input:focus{outline:none;border-color:var(--primary);}
+
+  /* ── Grille tarifs ── */
+  #tarifs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .tarif-card{
+    position:relative;background:rgba(255,255,255,0.04);border:1.5px solid var(--border);border-radius:14px;
+    padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;
+  }
+  .tarif-card.selected{border-color:var(--primary);background:rgba(229,9,20,0.1);box-shadow:0 0 14px var(--primary-glow);}
+  .tarif-card .lbl{font-size:12px;font-weight:700;color:#eee;}
+  .tarif-card .dur{font-size:10px;color:#888;margin:2px 0 8px;}
+  .tarif-card .prix{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;color:var(--green);}
+  .tarif-card .prix .old{display:block;font-size:10px;color:#666;text-decoration:line-through;font-weight:400;}
+  .tarif-card .fcfa{font-size:9px;color:#666;}
+  .tarif-badge{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;
+    padding:3px 8px;border-radius:8px;background:var(--primary);color:#fff;letter-spacing:.5px;white-space:nowrap;}
+
+  .price-summary{display:none;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:12px;
+    padding:14px;text-align:center;margin-bottom:14px;}
+  .price-summary .amt{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900;color:var(--green);}
+
+  .back-link{display:flex;align-items:center;gap:6px;color:#666;font-size:12px;cursor:pointer;margin-bottom:14px;user-select:none;}
+  .back-link:hover{color:#aaa;}
+
+  .hidden{display:none !important;}
+
+  .success-box{text-align:center;padding:10px 0;}
+  .success-box .tick{font-size:46px;color:var(--green);margin-bottom:10px;}
+  .success-box h3{font-size:16px;margin:0 0 6px;}
+  .success-box p{font-size:12px;color:#999;line-height:1.6;margin:0 0 4px;}
+  .key-box{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;letter-spacing:3px;color:#fff;
+    background:rgba(46,204,113,0.1);border:2px solid rgba(46,204,113,0.4);border-radius:10px;padding:12px;margin:14px 0;}
+
+  .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  footer{text-align:center;color:#2a2a2a;font-size:10px;letter-spacing:1px;margin-top:20px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="logo-row">
+    <img src="https://i.ibb.co/PGLB85tt/voxtv.png" alt="Vox TV">
+    <h1>ACTIVATION À DISTANCE</h1>
+    <p>ENTREZ LE CODE AFFICHÉ SUR VOTRE TV</p>
+  </div>
+
+  <!-- ══════════ ÉTAPE 1 : CODE DE COUPLAGE ══════════ -->
+  <div class="card" id="step-code">
+    <h2><i class="fas fa-tv"></i> Code télécommande</h2>
+    <div class="code-inputs">
+      <input maxlength="1" class="cc" data-i="0" autocapitalize="characters">
+      <input maxlength="1" class="cc" data-i="1" autocapitalize="characters">
+      <input maxlength="1" class="cc" data-i="2" autocapitalize="characters">
+      <span class="code-dash">—</span>
+      <input maxlength="1" class="cc" data-i="3" autocapitalize="characters">
+      <input maxlength="1" class="cc" data-i="4" autocapitalize="characters">
+      <input maxlength="1" class="cc" data-i="5" autocapitalize="characters">
+    </div>
+    <button class="btn btn-primary" id="btn-find-tv" onclick="findTV()">
+      <i class="fas fa-search"></i> VÉRIFIER LE CODE
+    </button>
+    <div id="status-msg"></div>
+  </div>
+
+  <!-- ══════════ ÉTAPE 2 : CHOIX ACTION ══════════ -->
+  <div class="card hidden" id="step-choice">
+    <div class="device-badge"><i class="fas fa-circle"></i> TV détectée — <b id="found-code-label"></b> en ligne</div>
+    <h2><i class="fas fa-bolt"></i> Que souhaitez-vous faire ?</h2>
+
+    <button class="option-btn buy" onclick="showBuy()">
+      <div class="icon"><i class="fas fa-crown"></i></div>
+      <div class="txt"><b>Acheter un abonnement</b><span>Choisir une offre et payer en ligne</span></div>
+    </button>
+
+    <button class="option-btn react" onclick="showReactivate()">
+      <div class="icon"><i class="fas fa-key"></i></div>
+      <div class="txt"><b>Réactiver directement</b><span>J'ai déjà un ID d'abonnement Vox TV</span></div>
+    </button>
+  </div>
+
+  <!-- ══════════ RÉACTIVATION DIRECTE ══════════ -->
+  <div class="card hidden" id="step-reactivate">
+    <div class="back-link" onclick="backToChoice()"><i class="fas fa-arrow-left"></i> Retour</div>
+    <h2><i class="fas fa-key"></i> Réactiver un abonnement</h2>
+    <div class="input-wrap">
+      <i class="fas fa-id-badge"></i>
+      <input type="text" id="existingKey" placeholder="ID ABONNEMENT (ex: TV-XXXXXX)"
+        autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+    </div>
+    <button class="btn btn-green" id="btn-reactivate" onclick="reactivateExisting()">
+      <i class="fas fa-paper-plane"></i> ENVOYER À LA TV
+    </button>
+    <div id="status-msg2"></div>
+  </div>
+
+  <!-- ══════════ ACHAT ══════════ -->
+  <div class="card hidden" id="step-buy">
+    <div class="back-link" onclick="backToChoice()"><i class="fas fa-arrow-left"></i> Retour</div>
+    <h2><i class="fas fa-crown"></i> Choisir une offre</h2>
+    <div id="tarifs-loading" style="text-align:center;padding:20px;color:#666;font-size:12px;">
+      <div class="spinner" style="margin:0 auto 10px;border-color:rgba(255,255,255,0.15);border-top-color:var(--primary);"></div>
+      Chargement des offres…
+    </div>
+    <div id="tarifs-grid" class="hidden"></div>
+
+    <div class="price-summary" id="price-summary">
+      <div style="font-size:10px;color:#888;letter-spacing:1px;margin-bottom:4px;">MONTANT À PAYER</div>
+      <div class="amt"><span id="sel-price">0</span> F</div>
+    </div>
+
+    <button class="btn btn-gold" id="btn-pay" style="display:none;" onclick="payAndActivate()">
+      <i class="fas fa-credit-card"></i> PAYER ET ACTIVER LA TV
+    </button>
+    <div id="status-msg3"></div>
+  </div>
+
+  <!-- ══════════ SUCCÈS ══════════ -->
+  <div class="card hidden" id="step-success">
+    <div class="success-box">
+      <div class="tick"><i class="fas fa-check-circle"></i></div>
+      <h3>Commande envoyée à la TV !</h3>
+      <p>Votre téléviseur se connecte automatiquement dans quelques secondes.<br>Gardez-le allumé sur l'écran de connexion.</p>
+      <div class="key-box" id="final-key"></div>
+      <p style="color:#555;">Conservez cet ID, il vous servira à vous reconnecter sur n'importe quel appareil.</p>
+      <button class="btn btn-outline" style="margin-top:10px;" onclick="location.reload()">
+        <i class="fas fa-redo"></i> Activer une autre TV
+      </button>
+    </div>
+  </div>
+
+  <footer>Powered by Vox TV</footer>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   CONFIG SUPABASE — même projet que l'application Vox TV
+   ══════════════════════════════════════════════════════════ */
+const SUPABASE_URL = "https://jkcityzwqvlppwasqsru.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImprY2l0eXp3cXZscHB3YXNxc3J1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTg1NDIsImV4cCI6MjA5MDg5NDU0Mn0.N2cxY-9SOKGqDQV4eTGz_Tdxa9zg3e5gQ1t79SMsS-U";
+const FEDAPAY_PUBLIC_KEY = 'pk_live_iWa4bUxeJAMUzf7mqnkMczeX';
+const H_R = { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY };
+const H_W = { ...H_R, 'Content-Type':'application/json', 'Prefer':'return=representation' };
+
+async function sbGet(table, params){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, { headers:H_R });
+    if(!r.ok) return null;
+    return await r.json();
+}
+async function sbInsert(table, body){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, { method:'POST', headers:H_W, body:JSON.stringify(body) });
+    if(!r.ok) throw new Error('Insert failed: '+table);
+    return await r.json();
+}
+async function sbPatch(table, params, body){
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, { method:'PATCH', headers:H_W, body:JSON.stringify(body) });
+    return r.ok;
+}
+
+/* ══════════════════════════════════════════════════════════
+   ÉTAPE 1 — Saisie + vérification du code TV
+   ══════════════════════════════════════════════════════════ */
+let _deviceId = null, _pairCode = null;
+
+const ccInputs = Array.from(document.querySelectorAll('.cc'));
+ccInputs.forEach((inp, i) => {
+    inp.addEventListener('input', () => {
+        inp.value = inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+        if(inp.value && i < ccInputs.length-1) ccInputs[i+1].focus();
+    });
+    inp.addEventListener('keydown', e => {
+        if(e.key === 'Backspace' && !inp.value && i > 0) ccInputs[i-1].focus();
+        if(e.key === 'Enter') findTV();
+    });
+    inp.addEventListener('paste', e => {
+        const txt = (e.clipboardData.getData('text')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+        if(txt.length >= 6){
+            e.preventDefault();
+            for(let k=0;k<6;k++) ccInputs[k].value = txt[k] || '';
+            ccInputs[5].focus();
+        }
+    });
+});
+
+function getEnteredCode(){
+    const raw = ccInputs.map(i => i.value).join('');
+    if(raw.length !== 6) return null;
+    return raw.slice(0,3) + '-' + raw.slice(3);
+}
+
+function setStatus(el, msg, ok){
+    const e = document.getElementById(el);
+    e.textContent = msg;
+    e.className = ok ? 'ok' : '';
+}
+
+async function findTV(){
+    const code = getEnteredCode();
+    if(!code){ setStatus('status-msg', '⚠️ Entrez les 6 caractères du code.'); return; }
+
+    const btn = document.getElementById('btn-find-tv');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Recherche…';
+    setStatus('status-msg', '');
+
+    try{
+        const rows = await sbGet('rc_status', 'pair_code=eq.'+encodeURIComponent(code)+'&order=last_seen.desc&limit=1&select=device_id,online,pair_code,last_seen');
+        if(!rows || !rows.length){
+            setStatus('status-msg', '❌ Code introuvable. Vérifiez le code affiché sur la TV.');
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-search"></i> VÉRIFIER LE CODE';
+            return;
+        }
+        const row = rows[0];
+        // Le code doit avoir été vu il y a moins de 2 minutes pour être considéré "en ligne"
+        const lastSeen = new Date(row.last_seen).getTime();
+        const isFresh = (Date.now() - lastSeen) < 120000;
+        if(!isFresh){
+            setStatus('status-msg', "⚠️ Ce code a expiré. Rafraîchissez l'écran de connexion sur la TV.");
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-search"></i> VÉRIFIER LE CODE';
+            return;
+        }
+
+        _deviceId = row.device_id;
+        _pairCode = code;
+        setStatus('status-msg', '✅ TV trouvée !', true);
+        document.getElementById('found-code-label').textContent = code;
+        document.getElementById('step-code').classList.add('hidden');
+        document.getElementById('step-choice').classList.remove('hidden');
+    }catch(e){
+        setStatus('status-msg', '⚠️ Erreur réseau, réessayez.');
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-search"></i> VÉRIFIER LE CODE';
+    }
+}
+
+/* ══════════════════════════════════════════════════════════
+   Navigation entre panneaux
+   ══════════════════════════════════════════════════════════ */
+function showReactivate(){
+    document.getElementById('step-choice').classList.add('hidden');
+    document.getElementById('step-reactivate').classList.remove('hidden');
+}
+function showBuy(){
+    document.getElementById('step-choice').classList.add('hidden');
+    document.getElementById('step-buy').classList.remove('hidden');
+    loadTarifs();
+}
+function backToChoice(){
+    document.getElementById('step-reactivate').classList.add('hidden');
+    document.getElementById('step-buy').classList.add('hidden');
+    document.getElementById('step-choice').classList.remove('hidden');
+}
+
+/* ══════════════════════════════════════════════════════════
+   Envoyer la commande de connexion à la TV (via rc_commands)
+   ══════════════════════════════════════════════════════════ */
+async function sendKeyToTV(key){
+    await sbInsert('rc_commands', {
+        device_id: _deviceId,
+        cmd: 'pair_login',
+        payload: key,
+        done: false,
+        ts: new Date().toISOString()
+    });
+}
+
+function showSuccess(key){
+    document.querySelectorAll('.card').forEach(c => c.classList.add('hidden'));
+    document.getElementById('step-success').classList.remove('hidden');
+    document.getElementById('final-key').textContent = key;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RÉACTIVATION DIRECTE (clé existante)
+   ══════════════════════════════════════════════════════════ */
+async function reactivateExisting(){
+    const key = document.getElementById('existingKey').value.trim().toUpperCase();
+    if(!key){ setStatus('status-msg2', '⚠️ Entrez votre ID abonnement.'); return; }
+
+    const btn = document.getElementById('btn-reactivate');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Vérification…';
+    setStatus('status-msg2', '');
+
+    try{
+        const rows = await sbGet('utilisateurs', 'cle=eq.'+encodeURIComponent(key)+'&select=cle&limit=1');
+        if(!rows || !rows.length){
+            setStatus('status-msg2', "❌ Cet ID n'existe pas. Vérifiez la saisie ou achetez un nouvel abonnement.");
+            btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> ENVOYER À LA TV';
+            return;
+        }
+        await sendKeyToTV(key);
+        showSuccess(key);
+    }catch(e){
+        setStatus('status-msg2', '⚠️ Erreur, réessayez.');
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> ENVOYER À LA TV';
+    }
+}
+
+/* ══════════════════════════════════════════════════════════
+   ACHAT D'UN NOUVEL ABONNEMENT (FedaPay)
+   ══════════════════════════════════════════════════════════ */
+const TARIFS_FALLBACK = [
+    {id:1,screens:1,days:30, label_ecran:'1 Écran', label_duree:'1 Mois', prix:300, prix_promo:null,badge:null},
+    {id:2,screens:1,days:90, label_ecran:'1 Écran', label_duree:'3 Mois', prix:900, prix_promo:null,badge:'POPULAIRE'},
+    {id:3,screens:1,days:365,label_ecran:'1 Écran', label_duree:'1 An',   prix:3000,prix_promo:null,badge:null},
+    {id:4,screens:2,days:30, label_ecran:'2 Écrans',label_duree:'1 Mois', prix:500, prix_promo:null,badge:null},
+    {id:5,screens:4,days:30, label_ecran:'4 Écrans',label_duree:'1 Mois', prix:900, prix_promo:null,badge:null},
+];
+let _tarifs = null, _selectedTarif = null, _pendingNewKey = null;
+
+async function loadTarifs(){
+    if(_tarifs){ renderTarifs(); return; }
+    try{
+        const data = await sbGet('tarifs','actif=eq.true&order=ordre.asc');
+        _tarifs = (data && data.length) ? data : TARIFS_FALLBACK;
+    }catch(e){ _tarifs = TARIFS_FALLBACK; }
+    renderTarifs();
+}
+
+function renderTarifs(){
+    const grid = document.getElementById('tarifs-grid');
+    grid.innerHTML = '';
+    _tarifs.forEach(t => {
+        const hasPromo = t.prix_promo && t.prix_promo < t.prix;
+        const prixFinal = hasPromo ? t.prix_promo : t.prix;
+        const card = document.createElement('div');
+        card.className = 'tarif-card';
+        card.id = 'tc-'+t.id;
+        card.innerHTML = `
+            ${t.badge ? `<div class="tarif-badge">${t.badge}</div>` : ''}
+            <div class="lbl">${t.label_ecran}</div>
+            <div class="dur">${t.label_duree}</div>
+            <div class="prix">${hasPromo?`<span class="old">${t.prix} F</span>`:''}${prixFinal}</div>
+            <div class="fcfa">FCFA</div>
+        `;
+        card.addEventListener('click', () => selectTarif(t.id));
+        grid.appendChild(card);
+    });
+    document.getElementById('tarifs-loading').classList.add('hidden');
+    grid.classList.remove('hidden');
+}
+
+function selectTarif(id){
+    _selectedTarif = (_tarifs||TARIFS_FALLBACK).find(t => t.id === id);
+    if(!_selectedTarif) return;
+
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let rand = '';
+    for(let i=0;i<6;i++) rand += chars.charAt(Math.floor(Math.random()*chars.length));
+    _pendingNewKey = 'TV-' + rand;
+
+    document.querySelectorAll('.tarif-card').forEach(c => c.classList.remove('selected'));
+    document.getElementById('tc-'+id).classList.add('selected');
+
+    const hasPromo = _selectedTarif.prix_promo && _selectedTarif.prix_promo < _selectedTarif.prix;
+    const prixFinal = hasPromo ? _selectedTarif.prix_promo : _selectedTarif.prix;
+    document.getElementById('sel-price').textContent = prixFinal;
+    document.getElementById('price-summary').style.display = 'block';
+    document.getElementById('btn-pay').style.display = 'flex';
+}
+
+function payAndActivate(){
+    if(!_selectedTarif || !_pendingNewKey){ setStatus('status-msg3', '⚠️ Sélectionnez une offre.'); return; }
+    const btn = document.getElementById('btn-pay');
+    btn.disabled = true;
+    const amount = (_selectedTarif.prix_promo && _selectedTarif.prix_promo < _selectedTarif.prix) ? _selectedTarif.prix_promo : _selectedTarif.prix;
+    const days = String(_selectedTarif.days), screens = String(_selectedTarif.screens);
+    const newKey = _pendingNewKey;
+
+    FedaPay.init({
+        public_key: FEDAPAY_PUBLIC_KEY,
+        transaction: {
+            amount: amount,
+            description: 'Abonnement Vox TV (activation à distance) — ' + (_selectedTarif.label_duree || days+'j'),
+            custom_metadata: { key: newKey }
+        },
+        customer: { lastname: 'Client Vox TV' },
+        onComplete: async function(resp){
+            if(resp.reason === FedaPay.DIALOG_DISMISSED){
+                setStatus('status-msg3', '❌ Paiement annulé.');
+                btn.disabled = false;
+            } else if(resp.transaction && resp.transaction.status === 'approved'){
+                setStatus('status-msg3', '⏳ Activation en cours…');
+                try{
+                    await activateNewSubscription(newKey, days, screens, amount);
+                    await sendKeyToTV(newKey);
+                    showSuccess(newKey);
+                }catch(e){
+                    setStatus('status-msg3', '⚠️ Paiement reçu mais erreur activation. Contactez le support avec cet ID : '+newKey);
+                }
+            } else {
+                setStatus('status-msg3', '❌ Paiement échoué.');
+                btn.disabled = false;
+            }
+        }
+    }).open();
+}
+
+async function activateNewSubscription(newKey, days, screens, amount){
+    const daysInt = parseInt(days);
+    const existing = await sbGet('utilisateurs','cle=eq.'+encodeURIComponent(newKey)+'&select=cle');
+    if(existing && existing.length){
+        await sbPatch('utilisateurs','cle=eq.'+encodeURIComponent(newKey), {
+            duree: daysInt,
+            date_activation: new Date().toISOString().split('T')[0],
+            max_ecrans: parseInt(screens)
+        });
+    } else {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let codeParr = 'PAR-';
+        for(let i=0;i<6;i++) codeParr += chars.charAt(Math.floor(Math.random()*chars.length));
+        await sbInsert('utilisateurs', {
+            cle: newKey, duree: daysInt, appareils:'',
+            date_activation: new Date().toISOString().split('T')[0],
+            max_ecrans: parseInt(screens), message:'',
+            code_parrainage: codeParr, parraine_par: null,
+            bonus_parrain_creditee: false
+        });
+    }
+    try{ await sbPatch('webhook_pending', 'custom_id=eq.'+encodeURIComponent(newKey), { processed:true }); }catch(e){}
+}
+</script>
+</body>
+</html>
